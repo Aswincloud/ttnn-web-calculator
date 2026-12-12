@@ -10,3 +10,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+
+  # Test-only Node tooling (vitest, jsdom, nunjucks, Playwright).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

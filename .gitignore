@@ -55,3 +55,8 @@ Thumbs.db
 *.tmp
 *.bak
 *.swp
+
+# Node test harness
+node_modules/
+test-results/
+playwright-report/
