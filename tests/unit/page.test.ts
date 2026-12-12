@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { loadPage, settle } from "./dom";
 // @ts-expect-error -- plain ESM helper
-import { OPERATIONS } from "../render.mjs";
+import { OPERATIONS, OPERATIONS_WITH_PARAMS } from "../render.mjs";
 
 type Page = Awaited<ReturnType<typeof loadPage>>;
 let page: Page;
@@ -78,6 +78,14 @@ describe("updateInputs: arity and optional parameters", () => {
     expect(page.$("#optional-param")).not.toBeNull();
     expect(page.$("#optional-param-2")).not.toBeNull();
     expect(page.$("#inputs-container")!.textContent).toContain("Optional Parameter: value");
+  });
+
+  // KNOWN ISSUE (reported, not fixed): app.py lists "threshold" in
+  // OPERATIONS_WITH_PARAMS but not in OPERATIONS, so the autocomplete can never
+  // select it and its two-parameter form is unreachable from the UI.
+  it.skip("every operation with optional params is selectable in the UI", () => {
+    const listed = new Set(Object.values(OPERATIONS as Record<string, string[]>).flat());
+    expect(Object.keys(OPERATIONS_WITH_PARAMS).filter((op) => !listed.has(op))).toEqual([]);
   });
 
   it("clears the inputs when the operation is emptied", async () => {

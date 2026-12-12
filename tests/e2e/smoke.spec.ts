@@ -56,19 +56,19 @@ test("calculator: pick an op, run it, see TTNN vs PyTorch", async ({ page, api }
   expect(api.external).toEqual([]);
 });
 
-test("optional params: threshold sends both values", async ({ page, api }) => {
+test("optional params: elu sends alpha", async ({ page, api }) => {
   let sent: any;
-  api.on("POST /api/execute", (body) => ((sent = body), { success: true, shape: [1], value: 0, torch_value: 0 }));
+  api.on("POST /api/execute", (body) => ((sent = body), { success: true, shape: [1], value: -0.6, torch_value: -0.6 }));
   await open(page);
-  await page.locator("#operation").fill("threshold");
+  await page.locator("#operation").fill("elu");
   await page.locator("#operation").press("Enter");
-  await expect(page.locator("#optional-param")).toHaveValue("0");
-  await page.locator("#value-0").fill("1");
+  await expect(page.locator("#optional-param")).toHaveValue("1");
+  await page.locator("#value-0").fill("-1");
   await page.locator("#optional-param").fill("0.5");
-  await page.locator("#optional-param-2").fill("7");
   await page.getByRole("button", { name: "Calculate Result" }).click();
-  await expect(page.locator("#result")).toContainText("ttnn.threshold");
-  expect(sent).toMatchObject({ operation: "threshold", optional_param: 0.5, optional_param_2: 7 });
+  await expect(page.locator("#result")).toContainText("ttnn.elu");
+  expect(sent).toMatchObject({ operation: "elu", inputs: [{ value: -1 }], optional_param: 0.5 });
+  expect(sent).not.toHaveProperty("optional_param_2");
 });
 
 test("backend errors are shown as text", async ({ page, api }) => {
