@@ -1,4 +1,12 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+
+// The page fetches the optional-parameter table on DOMContentLoaded; an op
+// picked before it arrives renders without its parameter fields. Wait for it.
+async function open(page: Page) {
+  await page.goto("/");
+  await page.waitForFunction("Object.keys(OPERATIONS_WITH_PARAMS).length > 0");
+}
 
 test("calculator: pick an op, run it, see TTNN vs PyTorch", async ({ page, api }) => {
   let sent: any;
@@ -17,7 +25,7 @@ test("calculator: pick an op, run it, see TTNN vs PyTorch", async ({ page, api }
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
-  await page.goto("/");
+  await open(page);
   await expect(page.getByRole("heading", { name: /TTNN Operation Calculator/ })).toBeVisible();
   await expect(page.locator("#git-info")).toContainText("abc1234");
   await expect(page.locator("#machine-type")).toHaveText("Wormhole N150 (mock)");
@@ -51,7 +59,7 @@ test("calculator: pick an op, run it, see TTNN vs PyTorch", async ({ page, api }
 test("optional params: threshold sends both values", async ({ page, api }) => {
   let sent: any;
   api.on("POST /api/execute", (body) => ((sent = body), { success: true, shape: [1], value: 0, torch_value: 0 }));
-  await page.goto("/");
+  await open(page);
   await page.locator("#operation").fill("threshold");
   await page.locator("#operation").press("Enter");
   await expect(page.locator("#optional-param")).toHaveValue("0");
@@ -65,7 +73,7 @@ test("optional params: threshold sends both values", async ({ page, api }) => {
 
 test("backend errors are shown as text", async ({ page, api }) => {
   api.on("POST /api/execute", () => ({ success: false, error: 'Operation "<b>nope</b>" not found in ttnn' }));
-  await page.goto("/");
+  await open(page);
   await page.locator("#operation").fill("relu");
   await page.locator("#operation").press("Enter");
   await page.getByRole("button", { name: "Calculate Result" }).click();
@@ -78,7 +86,7 @@ test("bug report posts the last operation", async ({ page, api }) => {
   api.on("POST /api/execute", () => ({ success: true, result: "True" }));
   api.on("POST /api/bug-report", (b) => ((report = b), { success: true }));
   page.on("dialog", (d) => d.accept());
-  await page.goto("/");
+  await open(page);
   await page.locator("#operation").fill("isfinite");
   await page.locator("#operation").press("Enter");
   await page.locator("#value-0").fill("1");
