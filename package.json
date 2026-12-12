@@ -2,7 +2,6 @@
   "name": "ttnn-web-calculator-tests",
   "private": true,
   "description": "Test harness for the Flask app's front-end JS. Not used at runtime: the app itself is Python (app.py).",
-  "type": "module",
   "scripts": {
     "test": "vitest run",
     "test:e2e": "playwright test"
