@@ -1,0 +1,4 @@
+{
+  "//": "ESM only for the test harness; the repo root stays CommonJS so PM2 can load ecosystem.config.js.",
+  "type": "module"
+}

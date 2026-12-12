@@ -951,6 +951,11 @@
 
         let currentFocus = -1;
 
+        // Server/upstream text (errors, results, commit messages) is not HTML.
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
         function setupAutocomplete() {
             const input = document.getElementById('operation');
             let currentListDiv;
@@ -1160,11 +1165,11 @@
                 if (data.success) {
                     gitInfoDiv.innerHTML = `
                         <strong>TT-Metal Commit:</strong> 
-                        <span class="commit-hash">${data.short_hash}</span>
+                        <span class="commit-hash">${escapeHtml(data.short_hash)}</span>
                         <span style="color: #999;">•</span>
-                        <span class="time-ago">${data.time_ago}</span>
+                        <span class="time-ago">${escapeHtml(data.time_ago)}</span>
                         <span style="color: #999;">•</span>
-                        <span style="color: #666;">${data.message}</span>
+                        <span style="color: #666;">${escapeHtml(data.message)}</span>
                     `;
                 } else {
                     gitInfoDiv.innerHTML = '<span style="color: #999;">Git info unavailable</span>';
@@ -1182,7 +1187,8 @@
                 
                 if (data.success) {
                     document.getElementById('machine-type').textContent = data.machine_type;
-                    document.getElementById('device-id').textContent = data.device_id;
+                    const deviceId = document.getElementById('device-id');
+                    if (deviceId) deviceId.textContent = data.device_id;
                 }
             } catch (error) {
                 console.error('Failed to load machine info:', error);
@@ -1503,7 +1509,7 @@
                     html += `
                         <div class="result-item">
                             <div class="result-item-label">Result</div>
-                            <div class="result-item-value">${data.result}</div>
+                            <div class="result-item-value">${escapeHtml(data.result)}</div>
                         </div>
                     `;
                 }
@@ -1514,7 +1520,7 @@
                 resultDiv.classList.add('error');
                 resultDiv.innerHTML = `
                     <div class="result-title">❌ Error Executing Operation</div>
-                    <div class="error-message">${data.error}</div>
+                    <div class="error-message">${escapeHtml(data.error)}</div>
                 `;
             }
         }
