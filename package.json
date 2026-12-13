@@ -8,7 +8,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.1.0",
     "nunjucks": "^3.2.4",
     "vitest": "^5.1.2"
   }
